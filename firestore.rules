@@ -1,0 +1,41 @@
+rules_version = '2';
+// Who can read what. Nobody writes from the app except marking notices as read:
+// every other change goes through the Cloud Functions in functions/src/index.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myProfile() { return get(/databases/$(database)/documents/members/$(request.auth.uid)).data; }
+    function isStaff() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && myProfile().role in ['coach', 'admin'];
+    }
+
+    // Shared gym data: any logged-in member can read.
+    match /members/{id}   { allow read: if signedIn(); }
+    match /coaches/{id}   { allow read: if signedIn(); }
+    match /brands/{id}    { allow read: if signedIn(); }
+    match /rewards/{id}   { allow read: if signedIn(); }
+    match /classes/{id}   { allow read: if signedIn(); }
+    match /timetable/{id} { allow read: if signedIn(); }
+    match /bookings/{id}  { allow read: if signedIn(); }
+
+    // Private: your own check-ins (coaches and admins see all), your own wallets and notices.
+    match /checkins/{id} {
+      allow read: if signedIn() && (resource.data.memberId == request.auth.uid || isStaff());
+    }
+    match /wallets/{id} {
+      allow read: if signedIn() && resource.data.memberId == request.auth.uid;
+    }
+    match /notices/{id} {
+      allow read: if signedIn() && resource.data.memberId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.memberId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+    }
+
+    // Everything else (deletion requests, claims, …) is server-only.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

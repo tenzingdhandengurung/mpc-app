@@ -16,6 +16,8 @@ export default function CheckIn() {
   const c = state.classes.find((k) => k.id === id);
   const [picked, setPicked] = useState<string>(() => (me ? goalBrandId(state, me) : 'puma'));
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -31,7 +33,7 @@ export default function CheckIn() {
           : window === 'closed' ? 'Check-in for this class has closed.'
             : null;
 
-  if (blocker) {
+  if (blocker && !done && !busy) {
     return (
       <SafeAreaView style={[styles.safe, { padding: 20, justifyContent: 'center', gap: 16 }]}>
         <Banner text={blocker} />
@@ -47,12 +49,16 @@ export default function CheckIn() {
     state.rewards.find((r) => r.brandId === pickedBrand.id);
   const haveAfter = (state.wallets[walletKey(me.id, pickedBrand.id)] ?? 0) + COINS_PER_CHECKIN;
 
-  const confirm = () => {
-    const r = checkIn(c.id, pickedBrand.id);
+  const confirm = async () => {
+    setBusy(true);
+    setError(null);
+    const r = await checkIn(c.id, pickedBrand.id);
+    setBusy(false);
     if (!r.ok) {
       setError(r.message);
       return;
     }
+    setDone(true);
     router.replace('/(tabs)');
   };
 
@@ -112,7 +118,7 @@ export default function CheckIn() {
 
         {error && <View style={{ marginTop: 12 }}><Banner text={error} tone="error" /></View>}
         <View style={{ flex: 1, minHeight: 20 }} />
-        <PrimaryButton label={`ADD TO ${pickedBrand.name}`} onPress={confirm} />
+        <PrimaryButton label={`ADD TO ${pickedBrand.name}`} onPress={confirm} loading={busy} />
       </ScrollView>
     </SafeAreaView>
   );

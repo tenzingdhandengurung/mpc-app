@@ -17,6 +17,7 @@ export default function ClassDetail() {
   const { state, me, book, cancel } = useStore();
   const insets = useSafeAreaInsets();
   const [msg, setMsg] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const c = state.classes.find((k) => k.id === id);
   if (!c || !me) {
@@ -40,14 +41,14 @@ export default function ClassDetail() {
   const restCount = others.length - firstNames.length;
   const wlPos = mine?.status === 'waitlist' ? waitlist(state, c.id).findIndex((b) => b.memberId === me.id) + 1 : 0;
 
-  const doBook = () => {
-    const r = book(c.id);
+  const run = async (action: (id: string) => Promise<{ ok: boolean; message?: string }>) => {
+    setBusy(true);
+    const r = await action(c.id);
+    setBusy(false);
     setMsg({ text: r.message ?? '', tone: r.ok ? 'success' : 'error' });
   };
-  const doCancel = () => {
-    const r = cancel(c.id);
-    setMsg({ text: r.message ?? '', tone: r.ok ? 'success' : 'error' });
-  };
+  const doBook = () => run(book);
+  const doCancel = () => run(cancel);
 
   let footer: React.ReactNode;
   if (ci) {
@@ -55,15 +56,15 @@ export default function ClassDetail() {
   } else if (mine?.status === 'booked' && window === 'open') {
     footer = <PrimaryButton label="CHECK IN" onPress={() => router.push(`/checkin/${c.id}`)} />;
   } else if (mine?.status === 'booked' && !ended) {
-    footer = <SecondaryButton label="Cancel my spot" onPress={doCancel} />;
+    footer = <SecondaryButton label={busy ? 'Cancelling…' : 'Cancel my spot'} onPress={doCancel} disabled={busy} />;
   } else if (mine?.status === 'waitlist') {
-    footer = <SecondaryButton label={`Leave waitlist (you're #${wlPos})`} onPress={doCancel} />;
+    footer = <SecondaryButton label={busy ? 'Leaving…' : `Leave waitlist (you're #${wlPos})`} onPress={doCancel} disabled={busy} />;
   } else if (ended || window === 'closed') {
     footer = <PrimaryButton label="CLASS FINISHED" disabled />;
   } else if (left === 0) {
-    footer = <PrimaryButton label="JOIN WAITLIST" onPress={doBook} />;
+    footer = <PrimaryButton label="JOIN WAITLIST" onPress={doBook} loading={busy} />;
   } else {
-    footer = <PrimaryButton label="BOOK MY SPOT" onPress={doBook} />;
+    footer = <PrimaryButton label="BOOK MY SPOT" onPress={doBook} loading={busy} />;
   }
 
   return (

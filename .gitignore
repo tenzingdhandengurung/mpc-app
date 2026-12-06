@@ -39,3 +39,10 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase server code
+functions/node_modules/
+functions/lib/
+firebase-debug.log
+firestore-debug.log
+.firebase/

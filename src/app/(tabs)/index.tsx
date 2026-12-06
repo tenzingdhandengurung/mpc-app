@@ -47,8 +47,8 @@ export default function Home() {
   const goalDaysLeft = goal ? Math.max(0, Math.ceil((new Date(goal.endsAt).getTime() - now.getTime()) / 86400000)) : 0;
   const classes = classesOn(state, days[dayOffset]);
 
-  const quickBook = (c: GymClass) => {
-    const r = book(c.id);
+  const quickBook = async (c: GymClass) => {
+    const r = await book(c.id);
     setFlash({ text: r.message ?? '', tone: r.ok ? 'success' : 'error' });
   };
 
@@ -169,7 +169,7 @@ export default function Home() {
   );
 }
 
-function rowState(s: AppState, me: Member, c: GymClass, now: Date, quickBook: (c: GymClass) => void): RowState {
+function rowState(s: AppState, me: Member, c: GymClass, now: Date, quickBook: (c: GymClass) => Promise<void>): RowState {
   const booked = activeBookings(s, c.id).length;
   const left = c.capacity - booked;
   const mine = myBooking(s, me.id, c.id);

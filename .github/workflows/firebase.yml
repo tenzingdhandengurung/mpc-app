@@ -1,0 +1,83 @@
+# Uploads the server code (Cloud Functions), security rules and indexes to Firebase.
+# Runs by itself when those files change on main, or by hand from GitHub:
+#   Actions tab > "Deploy to Firebase" > Run workflow (tick "seed" to also run the setup script).
+# Needs the repository secret FIREBASE_SERVICE_ACCOUNT (a Firebase service account key).
+name: Deploy to Firebase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'firestore.rules'
+      - 'firestore.indexes.json'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/firebase.yml'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Also run the setup script (brands, rewards, timetable, test accounts, a test class)'
+        type: boolean
+        default: false
+
+concurrency: firebase-deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Firebase is set up
+        id: check
+        env:
+          HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ] || grep -q REPLACE_WITH_PROJECT_ID .firebaserc; then
+            echo "::notice::Skipping deploy: Firebase project id or FIREBASE_SERVICE_ACCOUNT secret not set yet."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Install server code
+        if: steps.check.outputs.ready == 'true'
+        working-directory: functions
+        run: npm ci
+
+      - name: Test the coin and check-in rules
+        if: steps.check.outputs.ready == 'true'
+        working-directory: functions
+        run: npm test
+
+      - name: Sign in to Google Cloud
+        if: steps.check.outputs.ready == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy rules, indexes and functions
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          for attempt in 1 2 3; do
+            if npx --yes firebase-tools@15 deploy --only firestore,functions --force --non-interactive; then
+              exit 0
+            fi
+            echo "Deploy attempt $attempt failed. A brand-new project can need a few minutes for Google to switch services on. Retrying in 2 minutes..."
+            sleep 120
+          done
+          exit 1
+
+      - name: Run setup script
+        if: steps.check.outputs.ready == 'true' && inputs.seed
+        working-directory: functions
+        run: npm run seed

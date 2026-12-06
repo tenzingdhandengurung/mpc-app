@@ -10,7 +10,8 @@ import { useStore } from '../data/store';
 import { colors, fonts } from '../theme';
 
 export default function Login() {
-  const { me, login } = useStore();
+  const { me, login, resetPassword } = useStore();
+  const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -19,24 +20,29 @@ export default function Login() {
 
   if (me) return <Redirect href="/" />;
 
-  const submit = () => {
+  const submit = async () => {
+    if (busy) return;
     setInfo(null);
     if (!email.trim() || !password) {
       setError('Enter the email and password from your welcome email.');
       return;
     }
-    const r = login(email, password);
+    setBusy(true);
+    const r = await login(email, password);
+    setBusy(false);
     if (!r.ok) setError(r.message);
     else router.replace('/');
   };
 
-  const forgot = () => {
+  const forgot = async () => {
     setError(null);
-    setInfo(
-      email.trim()
-        ? `If ${email.trim()} is a member account, a reset link is on its way.`
-        : 'Enter your email above, then tap "Forgot password?" again.',
-    );
+    if (!email.trim()) {
+      setInfo('Enter your email above, then tap "Forgot password?" again.');
+      return;
+    }
+    const r = await resetPassword(email);
+    if (r.ok) setInfo(r.message ?? null);
+    else setError(r.message);
   };
 
   return (
@@ -91,7 +97,7 @@ export default function Login() {
             </View>
             {error && <Banner text={error} tone="error" />}
             {info && <Banner text={info} />}
-            <PrimaryButton label="LOG IN" onPress={submit} style={{ marginTop: 8 }} />
+            <PrimaryButton label="LOG IN" onPress={submit} loading={busy} style={{ marginTop: 8 }} />
           </View>
 
           <Pressable accessibilityRole="button" onPress={forgot} style={styles.forgot} hitSlop={8}>

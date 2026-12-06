@@ -29,6 +29,7 @@ export default function CoachRoster() {
   const [walkIns, setWalkIns] = useState<string[]>([]);
   const [picking, setPicking] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   // Reset the ticks when the coach switches class: pending check-ins start ticked.
   useEffect(() => {
@@ -102,8 +103,11 @@ export default function CoachRoster() {
             picking={picking}
             setPicking={setPicking}
             msg={msg}
-            onConfirm={() => {
-              const r = confirmClass(selected.id, [...ticked]);
+            busy={busy}
+            onConfirm={async () => {
+              setBusy(true);
+              const r = await confirmClass(selected.id, [...ticked]);
+              setBusy(false);
               setMsg(r.message ?? null);
             }}
           />
@@ -122,9 +126,10 @@ function Roster(props: {
   picking: boolean;
   setPicking: (p: boolean) => void;
   msg: string | null;
-  onConfirm: () => void;
+  busy: boolean;
+  onConfirm: () => Promise<void>;
 }) {
-  const { cls, ticked, setTicked, walkIns, setWalkIns, picking, setPicking, msg, onConfirm } = props;
+  const { cls, ticked, setTicked, walkIns, setWalkIns, picking, setPicking, msg, busy, onConfirm } = props;
   const { state } = useStore();
   const confirmed = state.confirmations.find((c) => c.classId === cls.id);
   const started = new Date(cls.start).getTime() <= Date.now();
@@ -220,6 +225,9 @@ function Roster(props: {
         </View>
       )}
 
+      {!confirmed && msg && !busy && (
+        <View style={{ marginTop: 14 }}><Banner tone="error" text={msg} /></View>
+      )}
       {!confirmed && armed && (
         <Text style={[styles.muted, { marginTop: 14 }]}>
           Tap again to release coins to {ticked.size} {ticked.size === 1 ? 'member' : 'members'}. Anyone unticked is marked as a no-show.
@@ -237,6 +245,7 @@ function Roster(props: {
               else onConfirm();
             }}
             disabled={!started}
+            loading={busy}
             style={{ flex: 1, height: 52 }}
           />
         </View>

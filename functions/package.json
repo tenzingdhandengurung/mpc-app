@@ -1,0 +1,22 @@
+{
+  "name": "mpc-functions",
+  "private": true,
+  "description": "MPC server logic: bookings, check-ins and coins. Runs on Firebase Cloud Functions.",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "seed": "node lib/seed.js",
+    "test": "tsc && node --test lib/rules.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "~6.0.3"
+  }
+}

@@ -11,6 +11,7 @@ export default function Profile() {
   const { me, logout, requestAccountDeletion, resetSampleData } = useStore();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
   if (!me) return null;
@@ -37,17 +38,19 @@ export default function Profile() {
 
         <PrimaryButton
           label="LOG OUT"
-          onPress={() => {
-            logout();
+          onPress={async () => {
+            await logout();
             router.replace('/login');
           }}
         />
 
+        {resetSampleData && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>SAMPLE DATA</Text>
           <Text style={styles.muted}>This test version uses sample classes and members. Reset to start the demo again.</Text>
           <SecondaryButton label="Reset sample data" onPress={() => { resetSampleData(); setMsg('Sample data reset.'); }} />
         </View>
+        )}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>DELETE MY ACCOUNT</Text>
@@ -57,8 +60,11 @@ export default function Profile() {
               <SecondaryButton label="Keep account" onPress={() => setConfirmDelete(false)} style={{ flex: 1 }} />
               <Pressable
                 accessibilityRole="button"
-                onPress={() => {
-                  const r = requestAccountDeletion();
+                disabled={busy}
+                onPress={async () => {
+                  setBusy(true);
+                  const r = await requestAccountDeletion();
+                  setBusy(false);
                   setMsg(r.message ?? null);
                   setConfirmDelete(false);
                 }}
