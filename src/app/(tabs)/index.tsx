@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CoinIcon, FlameIcon } from '../../components/icons';
-import { Avatar, Banner, Card, PillButton, PillKind, ProgressBar } from '../../components/ui';
+import { Avatar, Banner, Card, MeltdownWordmark, PillButton, PillKind, ProgressBar } from '../../components/ui';
 import {
   activeBookings, checkinWindow, classEnd, classesOn, COINS_PER_CHECKIN, confirmedTotal, dayLabel, fmt,
   myBooking, myCheckin, pendingCoins, timeParts, waitlist, walletKey,
@@ -57,7 +57,7 @@ export default function Home() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.brand}>MELTDOWN</Text>
+            <MeltdownWordmark width={104} />
             <Text accessibilityRole="header" style={styles.h1}>HEY, {me.firstName.toUpperCase()}</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="My profile" onPress={() => router.push('/profile')}>
@@ -205,8 +205,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 28 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  brand: { fontFamily: fonts.display, fontSize: 15, letterSpacing: 3, color: colors.gold },
-  h1: { marginTop: 2, fontFamily: fonts.display, fontSize: 32, lineHeight: 36, letterSpacing: 0.5, color: colors.text },
+  h1: { marginTop: 6, fontFamily: fonts.display, fontSize: 32, lineHeight: 36, letterSpacing: 0.5, color: colors.text },
   stats: { marginTop: 16, flexDirection: 'row', paddingVertical: 12 },
   stat: { flex: 1, alignItems: 'center' },
   statDivider: { borderRightWidth: 1, borderRightColor: colors.border },

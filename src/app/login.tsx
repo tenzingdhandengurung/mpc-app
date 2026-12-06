@@ -44,7 +44,7 @@ export default function Login() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={{ alignItems: 'center' }}>
-            <MeltdownWordmark size={44} subtitle />
+            <MeltdownWordmark width={300} subtitle />
           </View>
 
           <Text accessibilityRole="header" style={styles.h1}>

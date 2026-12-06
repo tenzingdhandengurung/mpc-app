@@ -1,6 +1,8 @@
 import React from 'react';
 import { ActivityIndicator, Image, ImageSourcePropType, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 import { colors, fonts } from '../theme';
+import { MELTDOWN_LOGO_XML } from './meltdownLogoXml';
 
 // ---------- Logos ----------
 // Real logo files go here once they're uploaded, e.g.
@@ -21,15 +23,18 @@ export function BrandLogo({ brandId, size = 30 }: { brandId: string; size?: numb
   );
 }
 
-/** Meltdown wordmark. Swap for assets/brand/meltdown-logo-filled.svg once the file is added. */
-export function MeltdownWordmark({ size = 15, subtitle = false }: { size?: number; subtitle?: boolean }) {
+/** The Meltdown varsity wordmark (assets/brand/meltdown-logo.svg). `width` sets its size. */
+export function MeltdownWordmark({ width = 120, subtitle = false }: { width?: number; subtitle?: boolean }) {
   return (
-    <View style={subtitle ? { alignItems: 'center' } : undefined}>
-      <Text style={{ fontFamily: fonts.display, fontSize: size, letterSpacing: size * 0.2, color: colors.gold, lineHeight: size * 1.15 }}>
-        MELTDOWN
-      </Text>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={subtitle ? 'Meltdown Performance Center' : 'Meltdown'}
+      style={subtitle ? { alignItems: 'center' } : undefined}
+    >
+      <SvgXml xml={MELTDOWN_LOGO_XML} width={width} height={(width * 450) / 1747} />
       {subtitle && (
-        <Text style={{ marginTop: 6, fontFamily: fonts.label, fontSize: 11, letterSpacing: 5, color: colors.text }}>
+        <Text style={{ marginTop: 10, fontFamily: fonts.label, fontSize: 11, letterSpacing: 5, color: colors.text }}>
           PERFORMANCE CENTER
         </Text>
       )}
