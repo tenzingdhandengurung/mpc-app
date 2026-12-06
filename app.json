@@ -37,6 +37,21 @@
       ]
     ],
     "scheme": "mpc",
-    "backgroundColor": "#121212"
+    "backgroundColor": "#121212",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "904ea93a-1ba8-487c-99db-02bc843334c7"
+      }
+    },
+    "owner": "tdgurung",
+    "updates": {
+      "url": "https://u.expo.dev/904ea93a-1ba8-487c-99db-02bc843334c7"
+    },
+    "runtimeVersion": "exposdk:58.0.0"
   }
 }
