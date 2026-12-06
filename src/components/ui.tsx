@@ -5,9 +5,14 @@ import { colors, fonts } from '../theme';
 import { MELTDOWN_LOGO_XML } from './meltdownLogoXml';
 
 // ---------- Logos ----------
-// Real logo files go here once they're uploaded, e.g.
-//   puma: require('../../assets/partners/puma.png'),
-const BRAND_LOGOS: Record<string, ImageSourcePropType | undefined> = {};
+// Sample partner logos, cleaned and trimmed onto white (assets/partners/).
+// Once the admin portal exists, logos will be uploaded there instead (BUILD_PLAN 4).
+const BRAND_LOGOS: Record<string, ImageSourcePropType | undefined> = {
+  puma: require('../../assets/partners/puma.png'),
+  huawei: require('../../assets/partners/huawei.png'),
+  java: require('../../assets/partners/java.png'),
+  byd: require('../../assets/partners/byd.png'),
+};
 
 /** Every brand logo sits on a white tile so it reads on black (BUILD_PLAN 6.6). */
 export function BrandLogo({ brandId, size = 30 }: { brandId: string; size?: number }) {
@@ -15,7 +20,7 @@ export function BrandLogo({ brandId, size = 30 }: { brandId: string; size?: numb
   return (
     <View style={[styles.logoTile, { width: size, height: size, borderRadius: size * 0.27 }]}>
       {src ? (
-        <Image source={src} style={{ width: size * 0.8, height: size * 0.8 }} resizeMode="contain" />
+        <Image source={src} style={{ width: size * 0.88, height: size * 0.88 }} resizeMode="contain" accessibilityIgnoresInvertColors />
       ) : (
         <Text style={[styles.logoText, { fontSize: Math.max(7, size * 0.27) }]}>LOGO</Text>
       )}
